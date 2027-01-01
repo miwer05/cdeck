@@ -6,6 +6,7 @@ use crate::chat::{Log, Talk, Transcript};
 use crate::chatui;
 use crate::claude::{self, SETTINGS};
 use crate::data::{self, Session, human};
+use crate::extui::Ext;
 use crate::github::{self, Outcome, Project, Status, Upload};
 use crate::term::{BOLD, Pane, quote};
 use eframe::egui::{
@@ -236,6 +237,7 @@ pub struct Gui {
     close_ok: bool,
     gh: GitHub,
     gh_refresh: bool,
+    ext: Ext,
 }
 
 pub fn run() -> Result<(), String> {
@@ -245,6 +247,7 @@ pub fn run() -> Result<(), String> {
         std::env::remove_var("CLAUDECODE");
     }
     alacritty_terminal::tty::setup_env();
+    std::thread::spawn(crate::extensions::tidy);
     let opts = eframe::NativeOptions {
         viewport: ViewportBuilder::default().with_title("cdeck").with_app_id("cdeck").with_inner_size([1240.0, 820.0]).with_min_inner_size([720.0, 460.0]),
         ..Default::default()
@@ -520,6 +523,7 @@ impl Gui {
             close_ok: false,
             gh: GitHub::new(),
             gh_refresh: false,
+            ext: Ext::new(),
         }
     }
 
@@ -625,7 +629,7 @@ impl Gui {
             return;
         }
         self.app.status.clear();
-        self.app.run = Some(Run { program: claude::program(), args: self.app.extra_args(true), cwd });
+        self.app.run = Some(Run::claude(self.app.extra_args(true), cwd));
         self.app.compose = Input::empty();
         self.app.pills = [0; PILLS.len()];
     }
@@ -817,6 +821,14 @@ impl Gui {
             self.open_run(ctx, run);
         }
         self.gh.poll(ctx);
+        if let Some(id) = self.app.ext_remove.take() {
+            self.ext.remove(ctx, id);
+        }
+        if let Some(d) = self.ext.poll() {
+            self.new_session();
+            self.app.draft_dir = data::tilde(&d);
+            self.app.status = tf!("Project created: {}", "Projekt angelegt: {}", self.app.draft_dir);
+        }
         if std::mem::take(&mut self.gh_refresh) {
             self.gh.refresh(ctx);
         }
@@ -1067,7 +1079,7 @@ impl Gui {
             let mut args = vec!["--resume".into(), s.id.clone()];
             args.extend(self.app.extra_args(false));
             args.extend(["--".into(), self.inputs.remove(&s.id).unwrap_or_default()]);
-            self.app.run = Some(Run { program: claude::program(), args, cwd });
+            self.app.run = Some(Run::claude(args, cwd));
             self.app.pills = [0; PILLS.len()];
         }
     }
@@ -1384,6 +1396,10 @@ impl Gui {
             });
             two_lines(ui, t("Language of cdeck", "Sprache von cdeck"), "English, Deutsch");
         });
+        ui.add_space(8.0);
+        self.ext.show(ui, &mut self.app);
+        ui.add_space(8.0);
+        ui.label(RichText::new("Claude Code").color(ACCENT));
         let m = match &self.app.settings {
             Ok(m) => m.clone(),
             Err(e) => return drop(ui.label(RichText::new(e).color(RED))),
@@ -1641,7 +1657,7 @@ impl Gui {
             }
         });
         if prepare {
-            self.app.run = Some(Run { program: claude::program(), args: vec!["--".into(), github::prepare_prompt().into()], cwd: p.dir.clone() });
+            self.app.run = Some(Run::claude(vec!["--".into(), github::prepare_prompt().into()], p.dir.clone()));
             self.gh.forget();
         } else if go && let Some(account) = self.gh.account() {
             let first = p.remote.is_none() && self.gh.message.trim().is_empty();
@@ -1773,7 +1789,7 @@ impl Gui {
 }
 
 /// Zeile einer Liste: Bedienelemente rechts, Beschreibung links.
-fn card(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
+pub fn card(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
     Frame::new().fill(BOX).corner_radius(8).inner_margin(Margin::symmetric(12, 8)).show(ui, |ui| {
         ui.allocate_ui_with_layout(Vec2::new(ui.available_width(), 38.0), Layout::right_to_left(Align::Center), add);
     });
@@ -1788,7 +1804,7 @@ fn caption(ui: &mut Ui, text: &str) {
     });
 }
 
-fn two_lines(ui: &mut Ui, a: &str, b: &str) {
+pub fn two_lines(ui: &mut Ui, a: &str, b: &str) {
     ui.with_layout(Layout::top_down(Align::Min), |ui| {
         ui.spacing_mut().item_spacing.y = 1.0;
         ui.add(Label::new(RichText::new(a).color(Color32::WHITE)).truncate());

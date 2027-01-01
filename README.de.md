@@ -14,6 +14,7 @@ Gespräch mit Claude. Ganz ohne Terminal: schreiben, zusehen und Änderungen per
 - Sitzungen suchen, fortsetzen, abzweigen und löschen (in den Papierkorb)
 - Verbrauch pro Tag und Modell
 - MCP-Server, Plugins, Einstellungen, `CLAUDE.md` und Memory verwalten
+- Plugins und Projektvorlagen per Repo-Link hinzufügen
 - Einen Ordner prüfen und auf GitHub hochladen
 - Englisch oder Deutsch, umschaltbar unter Settings
 
@@ -23,7 +24,7 @@ Kein offizielles Programm von Anthropic.
 
 - Linux mit Wayland oder X11 und OpenGL
 - [Claude Code](https://claude.com/claude-code), angemeldet
-- git und [GitHub CLI](https://cli.github.com) (`gh`), nur für die GitHub-Seite
+- git für Erweiterungen und die GitHub-Seite, dort zusätzlich [GitHub CLI](https://cli.github.com) (`gh`)
 - ein paar übliche Bibliotheken, dazu fish für den freiwilligen Knopf **Terminal**:
 
 | System | Befehl |
@@ -74,6 +75,21 @@ blau = Claude braucht deine Antwort, grün = bereit, leerer Ring = läuft in ein
 Ein paar Funktionen gibt es nur in der eigenen Oberfläche von Claude Code, zum Beispiel das Anmelden. Der Knopf
 **Terminal** öffnet die Sitzung dort, in einem eingebauten fish-Terminal.
 
+## Erweiterungen
+
+Unter **Einstellungen → Erweiterungen** den Link eines Repos einfügen und auf **Prüfen** klicken. cdeck lädt es, ohne
+etwas daraus auszuführen, und zeigt, was darin steckt, auch jeden Hook und Server, den Claude Code starten würde.
+Danach entscheidest du.
+
+- **Plugins** und Repos mit Skills, Agenten oder Befehlen werden in jeder Sitzung geladen, die du in cdeck startest oder
+  fortsetzt. Du kannst sie abschalten oder Ordner ausnehmen.
+- **Projektvorlagen** (Repos mit einem Ordner `.claude`) werden nicht geladen. **Neues Projekt** kopiert sie in einen neuen Ordner.
+- Aktualisiert wird nur, wenn du auf **Aktualisieren** klickst; der Inhalt wird dann erneut gezeigt.
+- Erweiterungen gelten nur in cdeck, über `claude --plugin-dir`. Deine Einstellungen von Claude Code bleiben, wie sie
+  sind. Soll ein Plugin überall in Claude Code gelten, nimm die Seite **Plugins**.
+
+Erweiterungen können Programme mit deinen Rechten ausführen. Füge nur hinzu, was du für vertrauenswürdig hältst.
+
 ## Auf GitHub hochladen
 
 Auf der Seite **GitHub** (oder über den Knopf in einer Sitzung) meldest du dich über das offizielle Programm `gh` an,
@@ -88,7 +104,8 @@ wählst einen Ordner und siehst vor dem Hochladen jede Datei. Neue Projekte sind
 
 ## Gut zu wissen
 
-- cdeck liest lokale Dateien aus `~/.claude`. Ins Netz geht es nur über `claude` und auf der GitHub-Seite über `gh` und `git`.
+- Erweiterungen liegen in `~/.local/share/cdeck/extensions`, ihre Liste in `~/.config/cdeck/extensions.json`.
+- cdeck liest lokale Dateien aus `~/.claude`. Ins Netz geht es nur über `claude`, für Erweiterungen über `git` und auf der GitHub-Seite über `gh` und `git`.
 - Vor jeder Änderung an `settings.json` wird der alte Stand als `settings.json.cdeck-bak` gesichert.
 - Die Sitzungsdateien sind ein internes Format von Claude Code und können sich mit Updates ändern.
 - `CDECK_CLAUDE` und `CDECK_GH` starten andere Programme statt `claude` und `gh`, `CLAUDE_CONFIG_DIR` wählt einen anderen Datenordner.
@@ -99,6 +116,7 @@ wählst einen Ordner und siehst vor dem Hochladen jede Datei. Neue Projekte sind
 Bedienung, `chat.rs` spricht mit Claude Code (`claude -p` mit `stream-json`), `chatui.rs` zeichnet das
 Gespräch, `gui.rs` das Fenster, `term.rs` ist das eingebettete Terminal, `ui.rs` zeichnet die
 Terminal-Oberfläche, `github.rs` prüft Ordner und lädt sie hoch,
+`extensions.rs` lädt und prüft Erweiterungen, `extui.rs` zeichnet ihre Einstellungen,
 `lang.rs` wählt die Sprache, `desktop.rs` legt den Starter an. Tests: `cargo test` (braucht fish).
 
 ## Lizenz

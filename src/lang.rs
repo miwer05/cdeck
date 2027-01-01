@@ -5,9 +5,14 @@ use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
 static GERMAN: AtomicBool = AtomicBool::new(false);
 
-fn path() -> PathBuf {
+/// Ordner für die eigenen Einstellungen.
+pub fn config() -> PathBuf {
     let base = std::env::var_os("XDG_CONFIG_HOME").filter(|v| !v.is_empty()).map(PathBuf::from);
-    base.unwrap_or_else(|| home().join(".config")).join("cdeck/language")
+    base.unwrap_or_else(|| home().join(".config")).join("cdeck")
+}
+
+fn path() -> PathBuf {
+    config().join("language")
 }
 
 pub fn german() -> bool {

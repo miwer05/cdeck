@@ -80,7 +80,7 @@ pub enum Outcome {
     Changed(Project),
 }
 
-fn run(mut c: Command) -> Result<String, String> {
+pub fn run(mut c: Command) -> Result<String, String> {
     let name = c.get_program().to_string_lossy().into_owned();
     // Ohne Terminal darf nichts nach einem Passwort fragen.
     c.stdin(Stdio::null()).env("GIT_TERMINAL_PROMPT", "0").env("GH_PROMPT_DISABLED", "1").env("LC_ALL", "C.UTF-8");
@@ -98,7 +98,7 @@ fn gh(args: &[&str]) -> Result<String, String> {
     run(c)
 }
 
-fn git(dir: &Path, args: &[&str]) -> Result<String, String> {
+pub fn git(dir: &Path, args: &[&str]) -> Result<String, String> {
     let mut c = Command::new("git");
     c.arg("-C").arg(dir).args(args);
     run(c)
@@ -152,7 +152,7 @@ fn install_for(os: &str) -> Option<[&'static str; 4]> {
 }
 
 /// „besitzer/name“ aus einer GitHub-Adresse.
-fn slug(url: &str) -> Option<String> {
+pub fn slug(url: &str) -> Option<String> {
     let u = url.trim();
     let rest = ["https://github.com/", "git@github.com:", "ssh://git@github.com/"].iter().find_map(|p| u.strip_prefix(p))?;
     let rest = rest.trim_end_matches('/');

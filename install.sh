@@ -11,7 +11,10 @@ comp="${XDG_CONFIG_HOME:-$HOME/.config}/fish/completions"
 if [ "${1:-}" = "--uninstall" ]; then
     desk=$(xdg-user-dir DESKTOP 2>/dev/null || true)
     rm -f "$bin/cdeck" "$comp/cdeck.fish" "$data/applications/cdeck.desktop" "$data/icons/hicolor/scalable/apps/cdeck.svg"
-    rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/cdeck/language"
+    rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/cdeck/language" "${XDG_CONFIG_HOME:-$HOME/.config}/cdeck/extensions.json"
+    # Downloaded copies of extensions; projects created from templates stay.
+    rm -rf "$data/cdeck/extensions"
+    rmdir "$data/cdeck" 2>/dev/null || true
     rmdir "${XDG_CONFIG_HOME:-$HOME/.config}/cdeck" 2>/dev/null || true
     [ -z "$desk" ] || rm -f "$desk/cdeck.desktop"
     echo "cdeck has been removed. Your Claude sessions are untouched."

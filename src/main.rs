@@ -4,6 +4,8 @@ mod chatui;
 mod claude;
 mod data;
 mod desktop;
+mod extensions;
+mod extui;
 mod github;
 mod gui;
 mod lang;
@@ -133,7 +135,7 @@ fn resume(id: Option<&str>) -> Result<(), String> {
         return Err(t("This session is already running in another terminal", "Diese Sitzung läuft bereits in einem anderen Terminal").into());
     }
     let cwd = s.cwd.clone().unwrap_or_else(data::home);
-    let e = Command::new(claude::program()).args(["--resume", &s.id]).current_dir(&cwd).exec();
+    let e = Command::new(claude::program()).args(["--resume", &s.id]).args(extensions::args(&cwd)).current_dir(&cwd).exec();
     Err(format!("{} in {}: {e}", claude::program(), cwd.display()))
 }
 

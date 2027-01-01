@@ -14,6 +14,7 @@ conversation with Claude on the right. No terminal needed: write, watch Claude w
 - Search, resume, fork and delete sessions (deleting moves them to the trash)
 - Usage per day and model
 - Manage MCP servers, plugins, settings, `CLAUDE.md` and memory
+- Add plugins and project templates by pasting a repository link
 - Check a folder and upload it to GitHub
 - English or German, selectable under Settings
 
@@ -23,7 +24,7 @@ Not an official Anthropic product.
 
 - Linux with Wayland or X11 and OpenGL
 - [Claude Code](https://claude.com/claude-code), signed in
-- git and [GitHub CLI](https://cli.github.com) (`gh`), only for the GitHub page
+- git, for extensions and the GitHub page, which also needs the [GitHub CLI](https://cli.github.com) (`gh`)
 - a few common libraries, and fish for the optional **Terminal** button:
 
 | System | Command |
@@ -73,6 +74,20 @@ ready, empty ring = running in another terminal.
 A few Claude Code functions only exist in its own interface, such as signing in. The **Terminal** button opens the session
 there, in a built-in fish terminal.
 
+## Extensions
+
+Under **Settings → Extensions**, paste the link of a repository and click **Check**. cdeck downloads it without running
+anything and shows what is inside, including every hook and server Claude Code would start. Then you decide.
+
+- **Plugins** and repositories with skills, agents or commands are loaded in every session you start or resume in cdeck.
+  You can switch them off or exclude folders.
+- **Project templates** (repositories with a `.claude` folder) are not loaded. **New project** copies them into a new folder.
+- Updates only happen when you click **Update**, and show the contents again first.
+- Extensions only apply in cdeck, through `claude --plugin-dir`. Your Claude Code settings stay as they are. To install a
+  plugin for Claude Code everywhere, use the **Plugins** page.
+
+Extensions can run programs with your rights. Only add what you trust.
+
 ## Upload to GitHub
 
 On the **GitHub** page (or with the button in a session) you sign in through the official `gh` tool, choose a folder and
@@ -86,7 +101,8 @@ see every file before anything is uploaded. New repositories are private unless 
 
 ## Good to know
 
-- cdeck reads local files from `~/.claude`. It only goes online through `claude`, and through `gh` and `git` on the GitHub page.
+- Extensions are stored in `~/.local/share/cdeck/extensions`, their list in `~/.config/cdeck/extensions.json`.
+- cdeck reads local files from `~/.claude`. It only goes online through `claude`, through `git` for extensions, and through `gh` and `git` on the GitHub page.
 - Before every change to `settings.json`, the previous state is saved as `settings.json.cdeck-bak`.
 - The session files are an internal format of Claude Code and may change with updates.
 - `CDECK_CLAUDE` and `CDECK_GH` run other programs instead of `claude` and `gh`. `CLAUDE_CONFIG_DIR` selects another data folder.
@@ -96,7 +112,7 @@ see every file before anything is uploaded. New repositories are private unless 
 `data.rs` reads the data, `claude.rs` calls `claude` and writes settings, `app.rs` holds state and key handling,
 `chat.rs` talks to Claude Code (`claude -p` with `stream-json`), `chatui.rs` draws the conversation,
 `gui.rs` draws the window, `term.rs` is the embedded terminal, `ui.rs` draws the terminal interface, `github.rs` checks
-and uploads folders, `lang.rs` selects the language, `desktop.rs` creates the launchers. Code comments are in German.
+and uploads folders, `extensions.rs` loads and inspects extensions, `extui.rs` draws their settings, `lang.rs` selects the language, `desktop.rs` creates the launchers. Code comments are in German.
 Tests: `cargo test` (needs fish and git).
 
 ## License

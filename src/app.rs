@@ -29,6 +29,15 @@ pub struct Run {
     pub cwd: PathBuf,
 }
 
+impl Run {
+    /// Claude mit den eingeschalteten Erweiterungen; sie müssen vor dem Text nach „--“ stehen.
+    pub fn claude(mut args: Vec<String>, cwd: PathBuf) -> Self {
+        let at = args.iter().position(|a| a == "--").unwrap_or(args.len());
+        args.splice(at..at, crate::extensions::args(&cwd));
+        Run { program: claude::program(), args, cwd }
+    }
+}
+
 enum Msg {
     Sessions(Vec<Arc<Session>>),
     Mcp(Result<Vec<Mcp>, String>),
@@ -62,6 +71,8 @@ pub enum Act {
     Close(u64),
     /// Von GitHub abmelden (nur Fenster).
     Logout,
+    /// Erweiterung entfernen (nur Fenster).
+    ExtRemove(String),
     Quit,
 }
 
@@ -169,6 +180,7 @@ pub struct App {
     pub quit: bool,
     pub close: Option<u64>,
     pub logout: bool,
+    pub ext_remove: Option<String>,
     tx: Sender<Msg>,
     rx: Receiver<Msg>,
     scan: Sender<()>,
@@ -228,6 +240,7 @@ impl App {
             quit: false,
             close: None,
             logout: false,
+            ext_remove: None,
             tx,
             rx,
             scan,
@@ -678,7 +691,7 @@ impl App {
                 return;
             }
             self.before = Some(self.sessions.iter().map(|s| s.id.clone()).collect());
-            let run = Run { program: claude::program(), args: self.extra_args(true), cwd };
+            let run = Run::claude(self.extra_args(true), cwd);
             self.start(run, window, true);
             return;
         }
@@ -715,7 +728,7 @@ impl App {
             args.push("--fork-session".into());
         }
         args.extend(self.extra_args(text));
-        let run = Run { program: claude::program(), args, cwd };
+        let run = Run::claude(args, cwd);
         self.start(run, window, text);
     }
 
@@ -992,6 +1005,7 @@ impl App {
             Act::Close(id) => self.close = Some(id),
             Act::Quit => self.quit = true,
             Act::Logout => self.logout = true,
+            Act::ExtRemove(id) => self.ext_remove = Some(id),
             Act::Stop(id) => self.claude(strings(&["stop", &id]), SESSIONS),
             Act::McpRemove(n) => self.claude(strings(&["mcp", "remove", &n]), MCP),
             Act::PluginRemove(n) => self.claude(strings(&["plugin", "uninstall", &n]), PLUGINS),
