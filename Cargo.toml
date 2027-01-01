@@ -1,0 +1,19 @@
+[package]
+name = "cdeck"
+version = "0.3.0"
+edition = "2024"
+
+[dependencies]
+alacritty_terminal = "0.26.0"
+chrono = "0.4.46"
+eframe = { version = "0.38.1", default-features = false, features = ["glow", "wayland", "x11", "default_fonts", "system_fonts", "clipboard", "links"] }
+libc = "0.2"
+ratatui = "0.30.2"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.158", features = ["preserve_order", "raw_value"] }
+trash = "5.4.2"
+unicode-width = "0.2.3"
+
+[profile.release]
+lto = "thin"
+strip = true
